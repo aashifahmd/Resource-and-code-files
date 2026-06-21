@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShelf - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: azure;
+            color: #333;
+        }
+
+        /* ---- NAV ---- */
+        nav {
+            background-color: #0F2854;
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: bold; }
+        nav ul { list-style: none; display: flex; gap: 2rem; }
+        nav ul a { color: white; text-decoration: none; font-weight: 500; }
+        nav ul a:hover { opacity: 0.8; }
+
+        /* ---- PAGE HEADER ---- */
+        .page-header {
+            background-color: #1C4D8D;
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .page-header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .page-header p  { font-size: 1.1rem; }
+
+        /* ---- CONTAINER ---- */
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 2rem; }
+
+        /* ---- NOTIFICATION ---- */
+        .notification {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 1rem 1.5rem;
+            border-radius: 5px;
+            margin-bottom: 2rem;
+        }
+
+        /* ---- CARDS ---- */
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .card-body { padding: 1.5rem; overflow-x: auto; }
+
+        /* ---- TABLE ---- */
+        table { width: 100%; border-collapse: collapse; }
+
+        table th,
+        table td {
+            padding: 0.9rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        table th { background: #f8f9fa; font-weight: bold; color: #555; }
+        table tr:last-child td { border-bottom: none; }
+
+        /* ---- BUTTON ---- */
+        .btn {
+            padding: 0.5rem 1.2rem;
+            background: #1C4D8D;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover { background: #0F2854; }
+
+        .returned-badge {
+            display: inline-block;
+            background: #d1fae5;
+            color: #059669;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        /* ---- FOOTER ---- */
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+    <div class="logo">📚 SmartShelf</div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="search.html">Search Books</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="login.html">Login</a></li>
+    </ul>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <h1>My Dashboard</h1>
+    <p>Manage your borrowed books and reading history</p>
+</div>
+
+<div class="container">
+
+    <!-- Reminder Notification -->
+    <div class="notification">
+        ⏰ <strong>Reminder:</strong> "Introduction to Algorithms" is due in 2 days.
+    </div>
+
+    <!-- Currently Borrowed -->
+    <div class="card">
+        <div class="card-header">📚 Currently Borrowed</div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book Title</th>
+                        <th>Borrowed Date</th>
+                        <th>Due Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Introduction to Algorithms</td>
+                        <td>2026-01-01</td>
+                        <td>2026-01-11</td>
+                        <td><button class="btn" onclick="returnBook(this, 'Introduction to Algorithms')">Return</button></td>
+                    </tr>
+                    <tr>
+                        <td>Clean Code</td>
+                        <td>2025-12-28</td>
+                        <td>2026-01-14</td>
+                        <td><button class="btn" onclick="returnBook(this, 'Clean Code')">Return</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Borrowing History -->
+    <div class="card">
+        <div class="card-header">🕘 Borrowing History</div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book Title</th>
+                        <th>Borrowed Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>The Pragmatic Programmer</td>
+                        <td>2025-12-01</td>
+                        <td>2025-12-15</td>
+                        <td><span class="returned-badge">✓ Returned</span></td>
+                    </tr>
+                    <tr>
+                        <td>Design Patterns</td>
+                        <td>2025-11-15</td>
+                        <td>2025-11-29</td>
+                        <td><span class="returned-badge">✓ Returned</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Footer -->
+<footer>
+    <p>&copy; 2026 SmartShelf — Sabaragamuwa University of Sri Lanka</p>
+    <p>Group 6 — Web Design Laboratory Project</p>
+</footer>
+
+<script>
+    function returnBook(btn, title) {
+        if (confirm('Return "' + title + '"?')) {
+            // Remove the row from the table
+            const row = btn.closest('tr');
+            row.remove();
+            alert('"' + title + '" has been returned successfully.');
+        }
+    }
+</script>
+
+</body>
+</html>

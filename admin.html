@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShelf - Admin Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f7;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ---- SIDEBAR ---- */
+        .sidebar {
+            width: 260px;
+            background: #0F2854;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 200;
+            transition: width 0.3s;
+        }
+
+        .sidebar-logo {
+            padding: 1.5rem 1.8rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .sidebar-logo span { font-size: 0.75rem; font-weight: normal; opacity: 0.6; display: block; }
+
+        .sidebar-nav { padding: 1.5rem 0; flex: 1; overflow-y: auto; }
+
+        .nav-section-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.45;
+            padding: 0.8rem 1.8rem 0.4rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            padding: 0.75rem 1.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+            border-left: 3px solid transparent;
+            text-decoration: none;
+            color: rgba(255,255,255,0.75);
+        }
+
+        .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+        .nav-item.active { background: rgba(102,126,234,0.25); border-left-color: #667eea; color: white; font-weight: 600; }
+        .nav-item .icon { font-size: 1.1rem; width: 22px; text-align: center; }
+
+        .sidebar-footer {
+            padding: 1.2rem 1.8rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+            opacity: 0.55;
+        }
+
+        /* ---- MAIN CONTENT ---- */
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ---- TOP NAV ---- */
+        .topbar {
+            background: white;
+            padding: 0.9rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-left h2 { font-size: 1.2rem; color: #0F2854; }
+        .topbar-left p  { font-size: 0.8rem; color: #888; }
+
+        .topbar-right { display: flex; align-items: center; gap: 1.2rem; }
+
+        .admin-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: #eef2f7;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+
+        .avatar {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.9rem; font-weight: bold;
+        }
+
+        /* ---- CONTENT AREA ---- */
+        .content { padding: 2rem; flex: 1; }
+
+        /* ---- STAT CARDS ---- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+
+        .stat-icon {
+            width: 52px; height: 52px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue   { background: #dbeafe; }
+        .stat-icon.green  { background: #d1fae5; }
+        .stat-icon.yellow { background: #fef3c7; }
+        .stat-icon.red    { background: #fee2e2; }
+
+        .stat-number { font-size: 1.9rem; font-weight: bold; color: #0F2854; line-height: 1; }
+        .stat-label  { font-size: 0.85rem; color: #888; margin-top: 0.2rem; }
+
+        /* ---- SECTION HEADER ---- */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h3 { font-size: 1.1rem; color: #0F2854; }
+
+        /* ---- CARDS ---- */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #1C4D8D 0%, #0F2854 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-body { padding: 1.5rem; overflow-x: auto; }
+
+        /* ---- TABLE ---- */
+        table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+        table th, table td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        table th { background: #f8f9fa; font-weight: 600; color: #555; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        table tr:last-child td { border-bottom: none; }
+        table tbody tr:hover { background: #fafbff; }
+
+        /* ---- BADGES ---- */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success  { background: #d1fae5; color: #059669; }
+        .badge-warning  { background: #fef3c7; color: #d97706; }
+        .badge-danger   { background: #fee2e2; color: #dc2626; }
+        .badge-info     { background: #dbeafe; color: #2563eb; }
+        .badge-purple   { background: #ede9fe; color: #7c3aed; }
+
+        /* ---- BUTTONS ---- */
+        .btn {
+            padding: 0.45rem 1rem;
+            background: #1C4D8D;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: #0F2854; }
+
+        .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.78rem; }
+
+        .btn-success { background: #059669; }
+        .btn-success:hover { background: #047857; }
+
+        .btn-danger { background: #dc2626; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .btn-warning { background: #d97706; }
+        .btn-warning:hover { background: #b45309; }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #1C4D8D;
+            color: #1C4D8D;
+        }
+        .btn-outline:hover { background: #1C4D8D; color: white; }
+
+        /* ---- TWO COLUMN LAYOUT ---- */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+        /* ---- ADD BOOK FORM ---- */
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem; color: #444; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 7px;
+            font-size: 0.93rem;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus { outline: none; border-color: #667eea; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        /* ---- PENDING REQUESTS highlight ---- */
+        .pending-row { background: #fffbeb !important; }
+
+        /* ---- NOTIFICATION BANNER ---- */
+        .banner {
+            background: #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 0.9rem 1.4rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-size: 0.93rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        /* ---- FOOTER ---- */
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 1.5rem 2rem;
+            font-size: 0.88rem;
+        }
+
+        /* ---- TABS ---- */
+        .tabs { display: flex; gap: 0; border-bottom: 2px solid #e5e7eb; margin-bottom: 1.5rem; }
+        .tab {
+            padding: 0.7rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        .tab.active { color: #1C4D8D; border-bottom-color: #1C4D8D; font-weight: 700; }
+        .tab:hover { color: #1C4D8D; }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .two-col { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 720px) {
+            .sidebar { width: 64px; }
+            .sidebar .nav-item span, .sidebar .nav-section-label, .sidebar-logo > div, .sidebar-footer { display: none; }
+            .main { margin-left: 64px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <span>📚</span>
+        <div>
+            SmartShelf
+            <span>Admin Panel</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item active" onclick="showSection('overview')">
+            <span class="icon">🏠</span> <span>Dashboard</span>
+        </a>
+
+        <div class="nav-section-label">Library</div>
+        <a class="nav-item" onclick="showSection('books')">
+            <span class="icon">📖</span> <span>Manage Books</span>
+        </a>
+        <a class="nav-item" onclick="showSection('requests')">
+            <span class="icon">📋</span> <span>Borrow Requests</span>
+        </a>
+
+        <div class="nav-section-label">Members</div>
+        <a class="nav-item" onclick="showSection('users')">
+            <span class="icon">👥</span> <span>Manage Users</span>
+        </a>
+
+        <div class="nav-section-label">Reports</div>
+        <a class="nav-item" onclick="showSection('reports')">
+            <span class="icon">📊</span> <span>Reports</span>
+        </a>
+
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="index.html">
+            <span class="icon">🌐</span> <span>View Site</span>
+        </a>
+        <a class="nav-item" href="login.html">
+            <span class="icon">🚪</span> <span>Logout</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">SmartShelf v1.0 &copy; 2026</div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h2 id="topbarTitle">Admin Dashboard</h2>
+            <p id="topbarSub">Sabaragamuwa University of Sri Lanka</p>
+        </div>
+        <div class="topbar-right">
+            <div class="admin-badge">
+                <div class="avatar">A</div>
+                <span>Admin</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- ===== OVERVIEW SECTION ===== -->
+        <div id="section-overview" class="section">
+
+            <div class="banner">
+                ℹ️ <strong>3 new borrow requests</strong> are pending your approval.
+                <a href="#" onclick="showSection('requests')" style="margin-left:auto; color:#1C4D8D; font-weight:600;">Review →</a>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📚</div>
+                    <div>
+                        <div class="stat-number">248</div>
+                        <div class="stat-label">Total Books</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">👥</div>
+                    <div>
+                        <div class="stat-number">84</div>
+                        <div class="stat-label">Registered Users</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon yellow">📤</div>
+                    <div>
+                        <div class="stat-number">31</div>
+                        <div class="stat-label">Books Borrowed</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">⏰</div>
+                    <div>
+                        <div class="stat-number">5</div>
+                        <div class="stat-label">Overdue Returns</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two column: recent requests + recent users -->
+            <div class="two-col">
+
+                <div class="card">
+                    <div class="card-header">
+                        📋 Recent Borrow Requests
+                        <button class="btn btn-sm" onclick="showSection('requests')">View All</button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead><tr><th>User</th><th>Book</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr class="pending-row"><td>Nimneth K.</td><td>Clean Code</td><td><span class="badge badge-warning">Pending</span></td></tr>
+                                <tr class="pending-row"><td>Ahamad N.</td><td>Sapiens</td><td><span class="badge badge-warning">Pending</span></td></tr>
+                                <tr class="pending-row"><td>Fernando T.</td><td>1984</td><td><span class="badge badge-warning">Pending</span></td></tr>
+                                <tr><td>Kumara T.</td><td>Intro to Algorithms</td><td><span class="badge badge-success">Approved</span></td></tr>
+                                <tr><td>Senanayake P.</td><td>The Great Gatsby</td><td><span class="badge badge-danger">Declined</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        👥 Recently Registered Users
+                        <button class="btn btn-sm" onclick="showSection('users')">View All</button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+                            <tbody>
+                                <tr><td>Nimneth K.H.T.</td><td>nimneth@susl.ac.lk</td><td>2026-01-10</td></tr>
+                                <tr><td>Ahamad N.A.A.</td><td>ahamad@susl.ac.lk</td><td>2026-01-09</td></tr>
+                                <tr><td>Fernando T.P.L.</td><td>fernando@susl.ac.lk</td><td>2026-01-08</td></tr>
+                                <tr><td>Kumara T.H.L.L.</td><td>kumara@susl.ac.lk</td><td>2026-01-07</td></tr>
+                                <tr><td>Senanayake P.M.</td><td>senanayake@susl.ac.lk</td><td>2026-01-05</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Overdue table -->
+            <div class="card">
+                <div class="card-header">⏰ Overdue Returns</div>
+                <div class="card-body">
+                    <table>
+                        <thead><tr><th>User</th><th>Book</th><th>Due Date</th><th>Days Overdue</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>Nimneth K.</td>
+                                <td>Design Patterns</td>
+                                <td>2026-01-05</td>
+                                <td><span class="badge badge-danger">+15 days</span></td>
+                                <td><button class="btn btn-sm btn-warning" onclick="sendReminder('Nimneth K.')">Send Reminder</button></td>
+                            </tr>
+                            <tr>
+                                <td>Ahamad N.</td>
+                                <td>The Pragmatic Programmer</td>
+                                <td>2026-01-08</td>
+                                <td><span class="badge badge-danger">+12 days</span></td>
+                                <td><button class="btn btn-sm btn-warning" onclick="sendReminder('Ahamad N.')">Send Reminder</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ===== BOOKS SECTION ===== -->
+        <div id="section-books" class="section" style="display:none;">
+
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab(this, 'tab-booklist')">📋 Book List</div>
+                <div class="tab" onclick="switchTab(this, 'tab-addbook')">➕ Add New Book</div>
+            </div>
+
+            <!-- Book List Tab -->
+            <div id="tab-booklist" class="tab-panel active">
+                <div class="card">
+                    <div class="card-header">
+                        📚 All Books
+                        <div style="display:flex;gap:0.5rem;align-items:center;">
+                            <input type="text" id="bookSearchAdmin" placeholder="Search books..." style="padding:0.35rem 0.7rem;border:1px solid rgba(255,255,255,0.3);border-radius:5px;background:rgba(255,255,255,0.15);color:white;font-size:0.85rem;" oninput="filterBooksAdmin()">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <table id="adminBooksTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminBooksBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Book Tab -->
+            <div id="tab-addbook" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">➕ Add New Book</div>
+                    <div class="card-body">
+                        <form onsubmit="addBook(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Book Title *</label>
+                                    <input type="text" id="newTitle" placeholder="Enter book title" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Author *</label>
+                                    <input type="text" id="newAuthor" placeholder="Enter author name" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Category *</label>
+                                    <select id="newCategory" required>
+                                        <option value="">Select category</option>
+                                        <option>Fiction</option>
+                                        <option>Science</option>
+                                        <option>Technology</option>
+                                        <option>History</option>
+                                        <option>Biography</option>
+                                        <option>Mathematics</option>
+                                        <option>Arts</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>ISBN</label>
+                                    <input type="text" id="newISBN" placeholder="e.g. 978-3-16-148410-0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="newDesc" placeholder="Short description of the book..."></textarea>
+                            </div>
+                            <button type="submit" class="btn">➕ Add Book</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BORROW REQUESTS SECTION ===== -->
+        <div id="section-requests" class="section" style="display:none;">
+            <div class="card">
+                <div class="card-header">📋 All Borrow Requests</div>
+                <div class="card-body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>User</th>
+                                <th>Book</th>
+                                <th>Request Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsBody">
+                            <tr class="pending-row">
+                                <td>1</td><td>Nimneth K.H.T.</td><td>Clean Code</td><td>2026-01-18</td>
+                                <td><span class="badge badge-warning">Pending</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-success" onclick="handleRequest(this,'Approved')">✓ Approve</button>
+                                    <button class="btn btn-sm btn-danger" onclick="handleRequest(this,'Declined')" style="margin-left:4px">✗ Decline</button>
+                                </td>
+                            </tr>
+                            <tr class="pending-row">
+                                <td>2</td><td>Ahamad N.A.A.</td><td>Sapiens</td><td>2026-01-18</td>
+                                <td><span class="badge badge-warning">Pending</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-success" onclick="handleRequest(this,'Approved')">✓ Approve</button>
+                                    <button class="btn btn-sm btn-danger" onclick="handleRequest(this,'Declined')" style="margin-left:4px">✗ Decline</button>
+                                </td>
+                            </tr>
+                            <tr class="pending-row">
+                                <td>3</td><td>Fernando T.P.L.</td><td>1984</td><td>2026-01-17</td>
+                                <td><span class="badge badge-warning">Pending</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-success" onclick="handleRequest(this,'Approved')">✓ Approve</button>
+                                    <button class="btn btn-sm btn-danger" onclick="handleRequest(this,'Declined')" style="margin-left:4px">✗ Decline</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td><td>Kumara T.H.L.L.</td><td>Introduction to Algorithms</td><td>2026-01-15</td>
+                                <td><span class="badge badge-success">Approved</span></td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td>5</td><td>Senanayake P.M.</td><td>The Great Gatsby</td><td>2026-01-14</td>
+                                <td><span class="badge badge-danger">Declined</span></td>
+                                <td>—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== USERS SECTION ===== -->
+        <div id="section-users" class="section" style="display:none;">
+            <div class="card">
+                <div class="card-header">
+                    👥 Registered Members
+                    <input type="text" placeholder="Search users..." id="userSearch" style="padding:0.35rem 0.7rem;border:1px solid rgba(255,255,255,0.3);border-radius:5px;background:rgba(255,255,255,0.15);color:white;font-size:0.85rem;" oninput="filterUsers()">
+                </div>
+                <div class="card-body">
+                    <table>
+                        <thead>
+                            <tr><th>#</th><th>Name</th><th>Email</th><th>Books Borrowed</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="usersBody">
+                            <tr>
+                                <td>1</td><td>Nimneth K.H.T.</td><td>nimneth@susl.ac.lk</td><td>3</td><td>2026-01-10</td>
+                                <td><span class="badge badge-success">Active</span></td>
+                                <td><button class="btn btn-sm btn-danger" onclick="removeUser(this)">Remove</button></td>
+                            </tr>
+                            <tr>
+                                <td>2</td><td>Ahamad N.A.A.</td><td>ahamad@susl.ac.lk</td><td>1</td><td>2026-01-09</td>
+                                <td><span class="badge badge-success">Active</span></td>
+                                <td><button class="btn btn-sm btn-danger" onclick="removeUser(this)">Remove</button></td>
+                            </tr>
+                            <tr>
+                                <td>3</td><td>Fernando T.P.L.</td><td>fernando@susl.ac.lk</td><td>2</td><td>2026-01-08</td>
+                                <td><span class="badge badge-success">Active</span></td>
+                                <td><button class="btn btn-sm btn-danger" onclick="removeUser(this)">Remove</button></td>
+                            </tr>
+                            <tr>
+                                <td>4</td><td>Kumara T.H.L.L.</td><td>kumara@susl.ac.lk</td><td>1</td><td>2026-01-07</td>
+                                <td><span class="badge badge-warning">Overdue</span></td>
+                                <td><button class="btn btn-sm btn-danger" onclick="removeUser(this)">Remove</button></td>
+                            </tr>
+                            <tr>
+                                <td>5</td><td>Senanayake P.M.</td><td>senanayake@susl.ac.lk</td><td>0</td><td>2026-01-05</td>
+                                <td><span class="badge badge-info">New</span></td>
+                                <td><button class="btn btn-sm btn-danger" onclick="removeUser(this)">Remove</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== REPORTS SECTION ===== -->
+        <div id="section-reports" class="section" style="display:none;">
+
+            <div class="stats-grid" style="margin-bottom:1.5rem;">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📤</div>
+                    <div><div class="stat-number">31</div><div class="stat-label">Total Borrowed This Month</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">📥</div>
+                    <div><div class="stat-number">26</div><div class="stat-label">Returned This Month</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon yellow">⏳</div>
+                    <div><div class="stat-number">5</div><div class="stat-label">Currently Overdue</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">📊</div>
+                    <div><div class="stat-number">89%</div><div class="stat-label">Return Rate</div></div>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">📚 Most Borrowed Books</div>
+                    <div class="card-body">
+                        <table>
+                            <thead><tr><th>Book</th><th>Times Borrowed</th></tr></thead>
+                            <tbody>
+                                <tr><td>Introduction to Algorithms</td><td><span class="badge badge-info">12</span></td></tr>
+                                <tr><td>Clean Code</td><td><span class="badge badge-info">9</span></td></tr>
+                                <tr><td>The Pragmatic Programmer</td><td><span class="badge badge-info">7</span></td></tr>
+                                <tr><td>Sapiens</td><td><span class="badge badge-info">6</span></td></tr>
+                                <tr><td>1984</td><td><span class="badge badge-info">5</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">📂 Books by Category</div>
+                    <div class="card-body">
+                        <table>
+                            <thead><tr><th>Category</th><th>Total Books</th><th>Available</th></tr></thead>
+                            <tbody>
+                                <tr><td>Technology</td><td>85</td><td><span class="badge badge-success">72</span></td></tr>
+                                <tr><td>Fiction</td><td>60</td><td><span class="badge badge-success">54</span></td></tr>
+                                <tr><td>Science</td><td>40</td><td><span class="badge badge-success">38</span></td></tr>
+                                <tr><td>History</td><td>35</td><td><span class="badge badge-warning">28</span></td></tr>
+                                <tr><td>Biography</td><td>28</td><td><span class="badge badge-success">25</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">📄 Generate Report</div>
+                <div class="card-body" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
+                    <select style="padding:0.65rem 1rem;border:2px solid #e5e7eb;border-radius:7px;font-size:0.93rem;">
+                        <option>Monthly Borrow Report</option>
+                        <option>User Activity Report</option>
+                        <option>Overdue Report</option>
+                        <option>Book Inventory Report</option>
+                    </select>
+                    <button class="btn" onclick="generateReport()">📥 Download Report</button>
+                    <button class="btn btn-outline" onclick="printReport()">🖨️ Print</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div><!-- /content -->
+
+    <footer>
+        <p>&copy; 2026 SmartShelf — Sabaragamuwa University of Sri Lanka</p>
+        <p>Group 6 — Web Design Laboratory Project</p>
+    </footer>
+
+</div><!-- /main -->
+
+<script>
+    /* ---- Book data ---- */
+    let books = [
+        { id:1, title:"Introduction to Algorithms", author:"Thomas H. Cormen",    category:"Technology", available:false },
+        { id:2, title:"Clean Code",                 author:"Robert C. Martin",    category:"Technology", available:true  },
+        { id:3, title:"The Great Gatsby",           author:"F. Scott Fitzgerald", category:"Fiction",    available:false },
+        { id:4, title:"Sapiens",                    author:"Yuval Noah Harari",   category:"History",    available:true  },
+        { id:5, title:"Brief History of Time",      author:"Stephen Hawking",     category:"Science",    available:true  },
+        { id:6, title:"Steve Jobs",                 author:"Walter Isaacson",     category:"Biography",  available:false },
+        { id:7, title:"1984",                       author:"George Orwell",       category:"Fiction",    available:true  },
+        { id:8, title:"The Pragmatic Programmer",   author:"Andrew Hunt",         category:"Technology", available:true  }
+    ];
+
+    function renderBooks(list) {
+        const tbody = document.getElementById('adminBooksBody');
+        tbody.innerHTML = list.map((b,i) => `
+            <tr>
+                <td>${i+1}</td>
+                <td>${b.title}</td>
+                <td>${b.author}</td>
+                <td>${b.category}</td>
+                <td><span class="badge ${b.available ? 'badge-success' : 'badge-warning'}">${b.available ? '✓ Available' : '✗ Borrowed'}</span></td>
+                <td>
+                    <button class="btn btn-sm" onclick="editBook(${b.id})">✏️ Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteBook(this, ${b.id})" style="margin-left:4px">🗑️ Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function filterBooksAdmin() {
+        const q = document.getElementById('bookSearchAdmin').value.toLowerCase();
+        renderBooks(books.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)));
+    }
+
+    function deleteBook(btn, id) {
+        if (confirm('Delete this book?')) {
+            books = books.filter(b => b.id !== id);
+            btn.closest('tr').remove();
+        }
+    }
+
+    function editBook(id) {
+        const b = books.find(x => x.id === id);
+        if (!b) return;
+        const newTitle = prompt('Edit title:', b.title);
+        if (newTitle) { b.title = newTitle; renderBooks(books); }
+    }
+
+    function addBook(e) {
+        e.preventDefault();
+        const title    = document.getElementById('newTitle').value.trim();
+        const author   = document.getElementById('newAuthor').value.trim();
+        const category = document.getElementById('newCategory').value;
+        if (!title || !author || !category) return;
+        const newBook = { id: Date.now(), title, author, category, available: true };
+        books.push(newBook);
+        alert(`"${title}" has been added to the library!`);
+        e.target.reset();
+        switchTabByName('tab-booklist');
+        renderBooks(books);
+    }
+
+    /* ---- Requests ---- */
+    function handleRequest(btn, decision) {
+        const row = btn.closest('tr');
+        const statusCell = row.querySelector('.badge');
+        statusCell.className = 'badge ' + (decision === 'Approved' ? 'badge-success' : 'badge-danger');
+        statusCell.textContent = decision;
+        row.classList.remove('pending-row');
+        btn.closest('td').innerHTML = '—';
+    }
+
+    /* ---- Users ---- */
+    function removeUser(btn) {
+        const row = btn.closest('tr');
+        const name = row.cells[1].textContent;
+        if (confirm(`Remove user "${name}"?`)) row.remove();
+    }
+
+    function filterUsers() {
+        const q = document.getElementById('userSearch').value.toLowerCase();
+        document.querySelectorAll('#usersBody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+
+    /* ---- Reminders ---- */
+    function sendReminder(name) {
+        alert(`Reminder sent to ${name} about their overdue book.`);
+    }
+
+    /* ---- Reports ---- */
+    function generateReport() { alert('Report generated and download started.'); }
+    function printReport()    { window.print(); }
+
+    /* ---- Section Navigation ---- */
+    const sectionTitles = {
+        overview: ['Admin Dashboard', 'Welcome back, Admin'],
+        books:    ['Manage Books', 'Add, edit, or remove books from the library'],
+        requests: ['Borrow Requests', 'Approve or decline user borrow requests'],
+        users:    ['Manage Users', 'View and manage registered members'],
+        reports:  ['Reports & Statistics', 'Library activity overview']
+    };
+
+    function showSection(name) {
+        document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+        document.getElementById('section-' + name).style.display = 'block';
+
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const items = document.querySelectorAll('.nav-item');
+        items.forEach(item => {
+            if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(name)) {
+                item.classList.add('active');
+            }
+        });
+
+        document.getElementById('topbarTitle').textContent = sectionTitles[name][0];
+        document.getElementById('topbarSub').textContent   = sectionTitles[name][1];
+    }
+
+    /* ---- Tabs ---- */
+    function switchTab(clickedTab, panelId) {
+        clickedTab.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        clickedTab.classList.add('active');
+        const parent = clickedTab.closest('.section');
+        parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(panelId).classList.add('active');
+    }
+
+    function switchTabByName(panelId) {
+        const panel = document.getElementById(panelId);
+        const section = panel.closest('.section');
+        section.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        panel.classList.add('active');
+        section.querySelectorAll('.tab').forEach(t => {
+            t.classList.toggle('active', t.getAttribute('onclick').includes(panelId));
+        });
+    }
+
+    // Init
+    renderBooks(books);
+</script>
+
+</body>
+</html>

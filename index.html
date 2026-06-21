@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShelf - Home</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: lightcyan;
+            color: #333;
+        }
+
+        /*NAV*/
+        nav {
+            background-color: #0F2854;
+            color: aliceblue;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: bold; }
+
+        nav ul { list-style: none; display: flex; gap: 2rem; }
+
+        nav ul a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        nav ul a:hover { opacity: 0.8; }
+
+        /*HERO*/
+        .hero {
+            background-color: #1C4D8D;
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p  { font-size: 1.3rem; margin-bottom: 2rem; }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: white;
+            color: #1C4D8D;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+            margin-left: 1rem;
+        }
+
+        /*CONTAINER*/
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        /*STATS*/
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+            
+            
+        }
+        .stat-card:hover{
+            transform: translateY(6px);
+            background-color: lightcyan;
+            
+        }
+
+        .stat-number { font-size: 2.5rem; font-weight: bold; color: #1C4D8D; }
+
+        /*FEATURES*/
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+        }
+        
+        .feature-card:hover{
+            transform:translateY(6px)
+        }
+
+        .feature-card .icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+        .feature-card h3   { color: #1C4D8D; margin-bottom: 0.5rem; }
+
+        /*FOOTER*/
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<!--Navigation-->
+<nav>
+    <div class="logo">📚 SmartShelf</div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="search.html">Search Books</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="login.html">Login</a></li>
+    </ul>
+</nav>
+
+<!-- Hero-->
+<div class="hero">
+    <h1>Welcome to SmartShelf</h1>
+    <p>Your Digital Library Portal — Access thousands of books anytime, anywhere</p>
+    <a href="search.html" class="btn">Browse Books</a>
+    <a href="register.html" class="btn btn-outline">Get Started</a>
+</div>
+
+<!-- Stats & Features -->
+<div class="container">
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-number">5,000+</div>
+            <div>Books Available</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">1,200+</div>
+            <div>Active Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">24/7</div>
+            <div>Access</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">100+</div>
+            <div>Categories</div>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="feature-card">
+            <div class="icon">🔍</div>
+            <h3>Easy Search</h3>
+            <p>Find books quickly by title, author, or category with our advanced search system.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">📱</div>
+            <h3>Access Anywhere</h3>
+            <p>Browse and borrow books from any device, anytime, anywhere.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">⚡</div>
+            <h3>Instant Borrowing</h3>
+            <p>Request books instantly and get notified when they're ready.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">📊</div>
+            <h3>Track History</h3>
+            <p>View your borrowing history and manage your reading journey.</p>
+        </div>
+    </div>
+
+</div>
+
+<!--Footer-->
+<footer>
+    <p>&copy; 2026 SmartShelf — Sabaragamuwa University of Sri Lanka</p>
+    <p>Group 6 — Web Design Laboratory Project</p>
+</footer>
+
+</body>
+</html>

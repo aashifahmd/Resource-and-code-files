@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShelf - Search Books</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: azure;
+            color: #333;
+        }
+
+   
+        nav {
+            background-color: #0F2854;
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: bold; }
+        nav ul { list-style: none; display: flex; gap: 2rem; }
+        nav ul a { color: white; text-decoration: none; font-weight: 500; }
+        nav ul a:hover { opacity: 0.8; }
+
+       
+        .page-header {
+            background-color: #1C4D8D;
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .page-header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .page-header p  { font-size: 1.1rem; }
+
+ 
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+       
+        .search-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin: -2rem auto 2rem;
+            max-width: 800px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-row input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+		
+        .search-row button {
+            padding: 0.8rem 2rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-row button:hover { background: #5568d0; }
+
+        .filters { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+        .filters select {
+            padding: 0.6rem 1rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+       
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 2rem;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+			
+        }
+		.cardimg{	
+/*			width: 100%;*/
+			height: 100%;
+			object-fit: cover;
+		}
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .book-cover {
+            height: 180px;
+/*            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);*/
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+        }
+
+        .book-info { padding: 1.2rem; }
+        .book-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 0.3rem; }
+        .book-author { color: #666; margin-bottom: 0.5rem; font-size: 0.95rem; }
+
+        .book-category {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #667eea;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .available   { color: #10b981; font-weight: bold; }
+        .unavailable { color: #ef4444; font-weight: bold; }
+
+       
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal.open { display: flex; }
+
+        .modal-box {
+            background: white;
+            border-radius: 10px;
+            max-width: 550px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .modal-head {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-head h2 { font-size: 1.2rem; }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body { padding: 1.5rem; }
+        .modal-body p { margin-bottom: 0.8rem; }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: #1C4D8D;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .btn:hover { background: #0F2854; }
+
+        
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+
+<nav>
+    <div class="logo">📚 SmartShelf</div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="search.html">Search Books</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="login.html">Login</a></li>
+    </ul>
+</nav>
+
+
+<div class="page-header">
+    <h1>Search Our Collection</h1>
+    <p>Explore thousands of books across multiple categories</p>
+</div>
+
+<div class="container">
+
+   
+    <div class="search-box">
+        <div class="search-row">
+            <input type="text" id="searchInput" placeholder="Search by title, author, or keyword...">
+            <button onclick="searchBooks()">Search</button>
+        </div>
+        <div class="filters">
+            <select id="categoryFilter" onchange="searchBooks()">
+                <option value="">All Categories</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Science">Science</option>
+                <option value="Technology">Technology</option>
+                <option value="History">History</option>
+                <option value="Biography">Biography</option>
+				<option value="Fantasy">Fantasy</option>
+            </select>
+            <select id="availabilityFilter" onchange="searchBooks()">
+                <option value="">All Books</option>
+                <option value="available">Available Only</option>
+                <option value="unavailable">Borrowed</option>
+            </select>
+        </div>
+    </div>
+
+	
+    <div class="books-grid" id="booksGrid"></div>
+
+</div>
+
+
+<div class="modal" id="bookModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h2 id="modalTitle">Book Details</h2>
+            <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+
+<footer>
+    <p>&copy; 2026 SmartShelf — Sabaragamuwa University of Sri Lanka</p>
+    <p>Group 6 — Web Design Laboratory Project</p>
+</footer>
+
+<script>
+    
+    const books = [
+        { id: 1, title: "Introduction to Algorithms",  author: "Thomas H. Cormen",    category: "Technology", available: true,  description: "A comprehensive introduction to the modern study of computer algorithms." },
+        { id: 2, title: "Clean Code",                  author: "Robert C. Martin",    category: "Technology", available: true,  description: "A handbook of agile software craftsmanship." },
+        { id: 3, title: "The Great Gatsby",            author: "F. Scott Fitzgerald", category: "Fiction",    available: false, description: "A classic American novel set in the Jazz Age." },
+        { id: 4, title: "Sapiens",                     author: "Yuval Noah Harari",   category: "History",    available: true,  description: "A brief history of humankind." },
+        { id: 5, title: "Brief History of Time",       author: "Stephen Hawking",     category: "Science",    available: true,  description: "From the Big Bang to Black Holes." },
+        { id: 6, title: "Steve Jobs",                  author: "Walter Isaacson",     category: "Biography",  available: false, description: "The exclusive biography of Steve Jobs." },
+        { id: 7, title: "1984",                        author: "George Orwell",       category: "Fiction",    available: true,  description: "A dystopian social science fiction novel." },
+       { id: 8,  title: "To Kill a Mockingbird",       author: "Harper Lee",        category: "Fiction",      available: true,  description: "A novel about racial injustice and childhood in the American South." },
+
+		
+		{ id: 9, title: "Pride and Prejudice",          author: "Jane Austen",       category: "Romance",      available: true,  description: "A classic novel exploring manners, marriage, and morality." },
+
+		{ id: 10, title: "The Hobbit",                   author: "J.R.R. Tolkien",    category: "Fantasy",      available: true,  description: "A fantasy adventure about Bilbo Baggins and a quest for treasure." },
+
+		{ id: 11, title: "Harry Potter and the Sorcerer's Stone", author: "J.K. Rowling", category: "Fantasy", available: true,  description: "The first book in the Harry Potter series about a young wizard." },
+
+		{ id: 12, title: "The Catcher in the Rye",       author: "J.D. Salinger",     category: "Fiction",      available: false, description: "A story about teenage rebellion and identity." },
+
+		{ id: 13, title: "The Alchemist",                author: "Paulo Coelho",      category: "Adventure",    available: true,  description: "A philosophical novel about following one's dreams." },
+
+		{ id: 14, title: "Moby-Dick",                    author: "Herman Melville",   category: "Adventure",    available: true,  description: "A sailor’s narrative about the obsessive quest for a white whale." },
+
+		{ id: 15, title: "The Lord of the Rings",        author: "J.R.R. Tolkien",    category: "Fantasy",      available: false, description: "An epic fantasy journey to destroy a powerful ring." },
+    ];
+
+  
+    function displayBooks(list) {
+        const grid = document.getElementById('booksGrid');
+        grid.innerHTML = '';
+
+        if (list.length === 0) {
+            grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#666;">No books found.</p>';
+            return;
+        }
+
+        list.forEach(book => {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.onclick = () => showBookDetails(book);
+            card.innerHTML = `
+                <div class="book-cover"><img src="resource/books/${book.title}.jpg" class="cardimg"></div>
+                <div class="book-info">
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-author">by ${book.author}</div>
+                    <span class="book-category">${book.category}</span>
+                    <div class="${book.available ? 'available' : 'unavailable'}">
+                        ${book.available ? '✓ Available' : '✗ Currently Borrowed'}
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+   
+    function searchBooks() {
+        const term     = document.getElementById('searchInput').value.toLowerCase();
+        const category = document.getElementById('categoryFilter').value;
+        const avail    = document.getElementById('availabilityFilter').value;
+
+        const filtered = books.filter(book => {
+            const matchText  = book.title.toLowerCase().includes(term) || book.author.toLowerCase().includes(term);
+            const matchCat   = !category || book.category === category;
+            const matchAvail = !avail
+                || (avail === 'available'   &&  book.available)
+                || (avail === 'unavailable' && !book.available);
+            return matchText && matchCat && matchAvail;
+        });
+
+        displayBooks(filtered);
+    }
+
+    
+    function showBookDetails(book) {
+        document.getElementById('modalTitle').textContent = book.title;
+        document.getElementById('modalBody').innerHTML = `
+            <p><strong>Author:</strong> ${book.author}</p>
+            <p><strong>Category:</strong> ${book.category}</p>
+            <p><strong>Status:</strong>
+                <span class="${book.available ? 'available' : 'unavailable'}">
+                    ${book.available ? 'Available' : 'Currently Borrowed'}
+                </span>
+            </p>
+            <p style="margin-bottom:1.5rem;"><strong>Description:</strong><br>${book.description}</p>
+            ${book.available
+                ? `<button class="btn" style="width:100%;" onclick="borrowBook(${book.id})">Borrow This Book</button>`
+                : `<button class="btn" style="width:100%;opacity:0.5;cursor:not-allowed;" disabled>Not Available</button>`
+            }
+        `;
+        document.getElementById('bookModal').classList.add('open');
+    }
+
+
+    function closeModal() {
+        document.getElementById('bookModal').classList.remove('open');
+    }
+
+   
+    function borrowBook(id) {
+        alert('Borrow request submitted! You will be notified once approved.');
+        closeModal();
+    }
+
+   
+    document.getElementById('bookModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+  
+    document.getElementById('searchInput').addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') searchBooks();
+    });
+
+    
+    displayBooks(books);
+</script>
+
+</body>
+</html>

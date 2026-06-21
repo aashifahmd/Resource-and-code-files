@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShelf - Register</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: azure; /* Your theme color */
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /*---- NAV ----*/
+        nav {
+            background-color: #0F2854; /* Your theme color */
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: bold; }
+        nav ul { list-style: none; display: flex; gap: 2rem; }
+        nav ul a { color: white; text-decoration: none; font-weight: 500; }
+        nav ul a:hover { opacity: 0.8; }
+
+        /* ---- MAIN CONTAINER (SPLIT DESIGN) ---- */
+        .main-wrapper {
+            display: flex;
+            max-width: 1000px;
+            margin: 3rem auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            overflow: hidden; 
+        }
+
+        /* --- LEFT PANEL: NEW IMAGE & BRANDING --- */
+        .left-panel {
+            flex: 1;
+            /* New high-quality library photo with a color overlay */
+            background: linear-gradient(rgba(15, 40, 84, 0.8), rgba(28, 77, 141, 0.8)), 
+                        url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            padding: 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .left-panel h2 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .left-panel p { font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.9; font-weight: 600; }
+
+        /* --- RIGHT PANEL: FORM --- */
+        .form-container {
+            flex: 1.2;
+            padding: 2.5rem;
+        }
+
+        .form-header {
+            color: #1C4D8D; /* Your theme color */
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-group { margin-bottom: 1.2rem; }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            color: #0F2854;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.7rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1C4D8D;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: #1C4D8D; /* Your theme color */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover { background: #0F2854; }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .form-footer a { color: #1C4D8D; text-decoration: none; font-weight: bold; }
+
+        /* ---- FOOTER ---- */
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: auto;
+        }
+
+        /* Make it stack on small screens */
+        @media (max-width: 768px) {
+            .main-wrapper { flex-direction: column; margin: 1rem; }
+            .left-panel { padding: 60px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">📚 SmartShelf</div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="search.html">Search Books</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="login.html">Login</a></li>
+    </ul>
+</nav>
+
+<div class="main-wrapper">
+    
+    <div class="left-panel">
+        <p>University Library System</p>
+        <h2>SmartShelf.</h2>
+        <p>Digital Intelligence, Classic Reading</p>
+    </div>
+
+    <div class="form-container">
+        <div class="form-header">Register</div>
+        
+        <form onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label for="fullname">Full Name</label>
+                <input type="text" id="fullname" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Choose a username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Create a password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm">Confirm Password</label>
+                <input type="password" id="confirm" placeholder="Re-enter your password" required>
+            </div>
+
+            <button type="submit" class="btn">Register Now</button>
+
+            <div class="form-footer">
+                Already have an account? <a href="login.html">Login here</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 SmartShelf — Sabaragamuwa University of Sri Lanka</p>
+    <p>Group 6 — Web Design Laboratory Project</p>
+</footer>
+
+<script>
+    function handleRegister(e) {
+        e.preventDefault();
+
+        const password = document.getElementById('password').value;
+        const confirm  = document.getElementById('confirm').value;
+
+        if (password !== confirm) {
+            alert('Passwords do not match. Please try again.');
+            return;
+        }
+
+        alert('Registration successful! Please login to continue.');
+        window.location.href = 'login.html';
+    }
+</script>
+
+</body>
+</html>
